@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生活印记 | 我的时光旅程</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#EC4899',
+                        accent: '#F59E0B',
+                        forest: '#10B981',
+                        ocean: '#0EA5E9',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .timeline-line {
+                @apply absolute left-0 md:left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 transform transform md:-translate-x-1/2;
+            }
+            .timeline-dot {
+                @apply absolute left-[-8px] md:left-1/2 w-4 h-4 rounded-full bg-primary border-4 border-white 
+                -translate-x-1/2 shadow-md z-10 transition-transform hover:scale-125;
+            }
+            .dot-secondary { @apply bg-secondary; }
+            .dot-accent { @apply bg-accent; }
+            .dot-forest { @apply bg-forest; }
+            .dot-ocean { @apply bg-ocean; }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+            }
+            .text-balance { text-wrap: balance; }
+            .cover-overlay {
+                background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7));
+            }
+            .tag-item {
+                @apply px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 
+                hover:shadow-md cursor-pointer;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-sans text-dark">
+    <!-- 封面区域 -->
+    <header id="cover" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://ts1.tc.mm.bing.net/th/id/R-C.ab7c505d24a9dfa2494c83f6b9bf31a7?rik=4%2bR2R53Cf58hqw&riu=http%3a%2f%2fimage.hnol.net%2fc%2f2010-07%2f06%2f16%2f20100706160608961-2235501.jpg&ehk=yFPTUGvoyvrnUXWQ9nxS10ziyiLAq3x8MvqLu3sJZYk%3d&risl=&pid=ImgRaw&r=0&sres=1&sresct=1" alt="风景封面" class="w-full h-full object-cover">
+            <div class="cover-overlay absolute inset-0"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-4">
+            <div class="inline-block mb-6">
+                <img src="https://ts1.tc.mm.bing.net/th/id/OIP-C.PxoXJMHzmqBQuM2bJrn6gQAAAA?w=199&h=211&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2" alt="个人照片" class="w-28 h-28 md:w-36 h-36 rounded-full object-cover 
+                border-4 border-white shadow-xl">
+            </div>
+            <h1 class="text-[clamp(2.5rem,8vw,4.5rem)] font-serif font-bold text-white mb-6 leading-tight">
+                oi oi oi
+            </h1>
+            <p class="text-[clamp(1rem,3vw,1.25rem)] text-white/90 max-w-2xl mx-auto mb-10">
+                𝒲ℯ𝓁𝒸ℴ𝓂ℯ 𝓉ℴ 𝓂𝓎 𝓅ℯ𝓇𝓈ℴ𝓃𝒶𝓁 𝓌ℯ𝒷𝓅𝒶ℊℯ
+            </p>
+            <a href="#timeline" class="inline-flex items-center justify-center bg-primary hover:bg-primary/90 
+            text-white px-8 py-3 rounded-full shadow-lg transition-all hover:shadow-xl group">
+                <span>探索我的故事</span>
+                <i class="fa fa-chevron-down ml-2 group-hover:translate-y-1 transition-transform"></i>
+            </a>
+        </div>
+        
+        <div class="absolute bottom-8 left-0 right-0 flex justify-center animate-bounce">
+            <a href="#timeline" class="text-white/80 hover:text-white">
+                <i class="fa fa-angle-double-down text-2xl"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed top-0 w-full bg-white/90 backdrop-blur-sm shadow-md z-50 transition-all duration-300 transform -translate-y-full">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#cover" class="flex items-center space-x-2">
+                <i class="fa fa-bookmark text-primary text-xl"></i>
+                <span class="text-xl font-serif font-semibold">时光印记</span>
+            </a>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex space-x-8">
+                <a href="#cover" class="text-gray-700 hover:text-primary transition-colors">首页</a>
+                <a href="#timeline" class="text-gray-700 hover:text-primary transition-colors">时间线</a>
+                <a href="#gallery" class="text-gray-700 hover:text-primary transition-colors">照片集</a>
+                <a href="#tags" class="text-gray-700 hover:text-primary transition-colors">个性标签</a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menuToggle" class="md:hidden text-gray-700 hover:text-primary">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white shadow-lg">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#cover" class="py-2 text-gray-700 hover:text-primary transition-colors">首页</a>
+                <a href="#timeline" class="py-2 text-gray-700 hover:text-primary transition-colors">时间线</a>
+                <a href="#gallery" class="py-2 text-gray-700 hover:text-primary transition-colors">照片集</a>
+                <a href="#tags" class="py-2 text-gray-700 hover:text-primary transition-colors">个性标签</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 时间轴部分 -->
+    <section id="timeline" class="py-20 md:py-32 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-serif font-bold mb-4">生活时间线</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-lg">记录生命中的每一个重要时刻</p>
+                <div class="w-24 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+            
+            <div class="relative max-w-6xl mx-auto pl-6 md:pl-0">
+                <!-- 时间轴中轴线 -->
+                <div class="timeline-line"></div>
+                
+                <!-- 事件1：童年 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-sm rounded-full mb-3">小小艳</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">换牙啦 (⊙_☉)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2010年</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                   原来成长的小惊喜，就是这些被用心记录的照片，等着多年后长大的自己看到，能笑着感叹：“原来当年换牙的我，是这个样子呀。”
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://pic1.imgdb.cn/item/68da918bc5157e1a8846360f.jpg" alt="乡村童年" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件2：小学入学 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-secondary" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://pic1.imgdb.cn/item/68da91bfc5157e1a88463631.jpg" alt="小学入学" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm rounded-full mb-3">迷你艳</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">幼儿园毕业(°д°)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2011年</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                   毕业！毕业！毕业！
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件3：第一次获奖 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-accent" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-accent/10 text-accent text-sm rounded-full mb-3">开启驾考</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">我不是“擦边女”(╥﹏╥)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年7月</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                   起步时脚没控制好，车 “憋” 熄火，抬头就见前轮正压着线，no no no  不要熄火啊！ ！ ！
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7e8b0ef902.jpg" alt="获得奖状" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件4：第一次旅行 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-forest" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7e95ca730f.jpg" alt="第一次旅行" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-forest/10 text-forest text-sm rounded-full mb-3">我是老师</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">领工资ing(＾▽＾)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年8月3日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    领工资了，偶！吼吼吼吼吼吼吼吼吼吼吼吼………………
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件5：小学毕业 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-ocean" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-ocean/10 text-ocean text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">证件照 (≧▽≦)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年8月24日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    如果美是一种罪那我已经罪恶滔天，OMG
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ea9b231c1.jpg" alt="小学毕业" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件6：初中生活 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ea1b2b9c1.jpg" alt="初中生活" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-sm rounded-full mb-3">新装备</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">换眼镜喽 (≧▽≦)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年8月28日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                  如果酷是一种错，那我已经一错再错，OMG
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件7：中考 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-secondary" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm rounded-full mb-3">军训时光</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">我是麻辣女兵 (¬_¬)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年9月5日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    王艳兵这才意识到，王牌连队和普通连队的区别~
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7eb820d3c1.jpg" alt="中考" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件8：高中录取 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-accent" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7eeda5893b.jpg" alt="高中录取" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-accent/10 text-accent text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">游玩(⁄ ⁄•⁄ω⁄•⁄ ⁄)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年9月19日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    他们说这一张最好看~
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件9：高中生活 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-forest" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-forest/10 text-forest text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">游玩(⁄ ⁄•⁄ω⁄•⁄ ⁄)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年9月21日年</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    夸我的人太多，自信一下子就起来了~
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ed378db68.jpg" alt="高中生活" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件10：第一次兼职 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-ocean" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ef310ea19.jpg" alt="第一次兼职" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-ocean/10 text-ocean text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">游玩(*´∀`)~♥/h3>
+                                <p class="text-sm text-gray-500 mb-4">2024年10月</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                   这是我的新锁屏，感觉自己美爆了////\\\\\
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件11：高考 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-primary/10 text-primary text-sm rounded-full mb-3">放假</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">回家的挑战ʅ（´◔౪◔）ʃ</h3>
+                                <p class="text-sm text-gray-500 mb-4">2025年1月9日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    当时司机说可能赶不上，让做好改签的准备……
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ed5343e8e.jpg" alt="高考" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件12：大学录取 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-secondary" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://pic1.imgdb.cn/item/68da91f7c5157e1a88463643.jpg" alt="大学录取" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-secondary/10 text-secondary text-sm rounded-full mb-3">新装备</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">打耳钉(ゝ∀･)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2025年2月12日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                   谁还没给我朋友圈点赞我不说！！ ！
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件13：大学报到 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-accent" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-accent/10 text-accent text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">化妆(๑´ڡ`๑)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2025年6月15日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    这张像不像我？ 你就是这么美好吧！
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7f67fad668.jpg" alt="大学报到" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件14：大学社团 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot dot-forest" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 order-1">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7f71032751.jpg" alt="大学社团" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-2 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-forest/10 text-forest text-sm rounded-full mb-3">美照</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">烫发ლ(́◕◞౪◟◕‵ლ)</h3>
+                                <p class="text-sm text-gray-500 mb-4">2025年8月30日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    舍友给我拍的好美----
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 事件15：大学毕业 -->
+                <div class="relative">
+                    <div class="timeline-dot dot-ocean" style="top: 2rem;"></div>
+                    <div class="ml-8 md:ml-0">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+                                <span class="inline-block px-3 py-1 bg-ocean/10 text-ocean text-sm rounded-full mb-3">陪舍友出去做美甲</span>
+                                <h3 class="text-2xl font-serif font-semibold mb-2">低脂视频(ง๑ •̀_•́)ง</h3>
+                                <p class="text-sm text-gray-500 mb-4">2025年9月6日</p>
+                                <p class="text-gray-600 leading-relaxed">
+                                    咱俩官宣就用这个是视频
+                                </p>
+                            </div>
+                            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+                                <div class="rounded-xl overflow-hidden shadow-lg card-hover">
+                                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7f766c545a.jpg" alt="大学毕业" class="w-full h-64 object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 加载更多按钮 -->
+            <div class="text-center mt-20">
+                <button id="loadMoreBtn" class="inline-flex items-center bg-white border-2 border-primary text-primary hover:bg-primary/5 px-8 py-3 rounded-full shadow-sm transition-all">
+                    <i class="fa fa-history mr-2"></i> 加载更多回忆
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 照片集 -->
+    <section id="gallery" class="py-20 md:py-32 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-serif font-bold mb-4">生活照片集</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-lg">定格美好瞬间，留住珍贵回忆</p>
+                <div class="w-24 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+            
+            <!-- 照片分类 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button class="gallery-filter active bg-primary text-white px-5 py-2 rounded-full text-sm font-medium">全部照片</button>
+                <button class="gallery-filter bg-white hover:bg-primary/10 text-gray-700 px-5 py-2 rounded-full text-sm font-medium transition-colors">童年时光</button>
+                <button class="gallery-filter bg-white hover:bg-primary/10 text-gray-700 px-5 py-2 rounded-full text-sm font-medium transition-colors">学生时代</button>
+                <button class="gallery-filter bg-white hover:bg-primary/10 text-gray-700 px-5 py-2 rounded-full text-sm font-medium transition-colors">旅行足迹</button>
+                <button class="gallery-filter bg-white hover:bg-primary/10 text-gray-700 px-5 py-2 rounded-full text-sm font-medium transition-colors">友情岁月</button>
+            </div>
+            
+            <!-- 照片网格 -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                <!-- 照片1-15 -->
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fada94117.jpg" alt="童年照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">烫发</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fb1adb642.jpg" alt="小学入学" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">烫发</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fc172f1ed.jpg" alt="获得奖状" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">烫发</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fc760d854.jpg" alt="第一次旅行" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">游玩·</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fd4167160.jpg" alt="小学毕业" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">猜猜我的口袋里有什么</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7fd8c63b70.jpg" alt="初中生活" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">发疯</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ff9b4aaaa.jpg" alt="中考" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">玩</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ffaf363d8.jpg" alt="高中录取" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">玩</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ffd329f7b.jpg" alt="高中生活" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">美照</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d7ffe5a207b.jpg" alt="第一次兼职" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">美照</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d8003eac408.jpg" alt="高考" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">美照</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d800c9b93ba.jpg" alt="大学录取" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">美照</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/27/68d801d533873.jpg" alt="大学报到" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">我的世界</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/28/68d8999a4c6ca.jpg" alt="摄影社团" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">第五人格</span>
+                    </div>
+                </div>
+                
+                <div class="gallery-item group relative overflow-hidden rounded-xl shadow-md cursor-pointer">
+                    <img src="https://cdn4.winhlb.com/2025/09/28/68d8998b2f3f2.jpg" alt="大学毕业" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="text-white font-medium">拼豆大王</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 个性标签 -->
+    <section id="tags" class="py-20 md:py-32 bg-gradient-to-br from-primary/5 to-ocean/5">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-serif font-bold mb-4">个性标签</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-lg">这些标签定义了我是谁</p>
+                <div class="w-24 h-1 bg-primary mx-auto mt-6 rounded-full"></div>
+            </div>
+            
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <!-- 个性标签 -->
+                    <div class="tag-item bg-primary/10 text-primary hover:bg-primary hover:text-white">
+                        灵动优雅
+                    </div>
+                    <div class="tag-item bg-secondary/10 text-secondary hover:bg-secondary hover:text-white">
+                        自带光芒
+                    </div>
+                    <div class="tag-item bg-accent/10 text-accent hover:bg-accent hover:text-white">
+                        善解人意
+                    </div>
+                    <div class="tag-item bg-forest/10 text-forest hover:bg-forest hover:text-white">
+                        知书达理
+                    </div>
+                    <div class="tag-item bg-ocean/10 text-ocean hover:bg-ocean hover:text-white">
+                        活泼开朗
+                    </div>
+                    <div class="tag-item bg-primary/10 text-primary hover:bg-primary hover:text-white">
+                       心灵手巧
+                    </div>
+                    <div class="tag-item bg-secondary/10 text-secondary hover:bg-secondary hover:text-white">
+                        妙笔生花
+                    </div>
+                    <div class="tag-item bg-accent/10 text-accent hover:bg-accent hover:text-white">
+                        温文尔雅
+                    </div>
+                    <div class="tag-item bg-forest/10 text-forest hover:bg-forest hover:text-white">
+                        风度翩翩
+                    </div>
+                    <div class="tag-item bg-ocean/10 text-ocean hover:bg-ocean hover:text-white">
+                       雍容华贵
+                    </div>
+                    <div class="tag-item bg-primary/10 text-primary hover:bg-primary hover:text-white">
+                        怀旧情结
+                    </div>
+                    <div class="tag-item bg-secondary/10 text-secondary hover:bg-secondary hover:text-white">
+                        音乐发烧友
+                    </div>
+                    <div class="tag-item bg-accent/10 text-accent hover:bg-accent hover:text-white">
+                        乐观主义
+                    </div>
+                    <div class="tag-item bg-forest/10 text-forest hover:bg-forest hover:text-white">
+                        动手能力强
+                    </div>
+                    <div class="tag-item bg-ocean/10 text-ocean hover:bg-ocean hover:text-white">
+                        轻微社恐
+                    </div>
+                    <div class="tag-item bg-primary/10 text-primary hover:bg-primary hover:text-white">
+                        学习永不停
+                    </div>
+                    <div class="tag-item bg-secondary/10 text-secondary hover:bg-secondary hover:text-white">
+                        喜欢独处
+                    </div>
+                    <div class="tag-item bg-accent/10 text-accent hover:bg-accent hover:text-white">
+                        计划控
+                    </div>
+                    <div class="tag-item bg-forest/10 text-forest hover:bg-forest hover:text-white">
+                        多才多艺
+                    </div>
+                    <div class="tag-item bg-ocean/10 text-ocean hover:bg-ocean hover:text-white">
+                        梦想家
+                    </div>
+                </div>
+                
+                <div class="mt-16 text-center">
+                    <p class="text-gray-600 max-w-2xl mx-auto italic">
+                        "我们是由我们的经历、选择和热情所定义的，这些标签只是我复杂个性中的一小部分。"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-6">
+                    <i class="fa fa-bookmark text-primary text-xl"></i>
+                    <span class="text-xl font-serif font-semibold">时光印记</span>
+                </div>
+                <p class="text-gray-400 mb-8 max-w-md mx-auto">
+                    每一个瞬间都是独特的印记，串联起生命中最美的旅程
+                </p>
+                <div class="flex justify-center space-x-8 mb-8">
+                    <a href="#cover" class="text-gray-400 hover:text-white transition-colors">首页</a>
+                    <a href="#timeline" class="text-gray-400 hover:text-white transition-colors">时间线</a>
+                    <a href="#gallery" class="text-gray-400 hover:text-white transition-colors">照片集</a>
+                    <a href="#tags" class="text-gray-400 hover:text-white transition-colors">个性标签</a>
+                </div>
+                <p class="text-gray-500 text-sm">© 2023 时光印记 | 用心记录生活的每一刻</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 照片查看器 -->
+    <div id="photoViewer" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="relative max-w-4xl w-full mx-4">
+            <button id="closePhotoViewer" class="absolute -top-12 right-0 text-white hover:text-primary">
+                <i class="fa fa-times text-2xl"></i>
+            </button>
+            <img id="viewerImage" src="" alt="照片大图" class="w-full h-auto rounded-xl shadow-2xl">
+            <p id="viewerCaption" class="text-white text-center mt-4"></p>
+        </div>
+    </div>
+
+    <script>
+        // 导航栏滚动显示/隐藏
+        const navbar = document.getElementById('navbar');
+        let lastScrollTop = 0;
+        
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            // 当滚动超过封面区域时显示导航栏
+            if (scrollTop > window.innerHeight - 100) {
+                navbar.classList.remove('-translate-y-full');
+                navbar.classList.add('translate-y-0');
+            } else {
+                navbar.classList.add('-translate-y-full');
+                navbar.classList.remove('translate-y-0');
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+        
+        // 导航菜单切换
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    // 关闭移动菜单
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                    
+                    // 滚动到目标位置
+                    window.scrollTo({
+                        top: targetElement.offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 照片集筛选
+        const filterButtons = document.querySelectorAll('.gallery-filter');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // 更新按钮状态
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-primary', 'text-white');
+                    btn.classList.add('bg-white', 'hover:bg-primary/10', 'text-gray-700');
+                });
+                
+                this.classList.add('active', 'bg-primary', 'text-white');
+                this.classList.remove('bg-white', 'hover:bg-primary/10', 'text-gray-700');
+                
+                // 这里可以添加实际筛选逻辑
+                const category = this.textContent.trim();
+                console.log('筛选类别:', category);
+            });
+        });
+        
+        // 照片查看器
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const photoViewer = document.getElementById('photoViewer');
+        const viewerImage = document.getElementById('viewerImage');
+        const viewerCaption = document.getElementById('viewerCaption');
+        const closePhotoViewer = document.getElementById('closePhotoViewer');
+        
+        galleryItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const img = this.querySelector('img');
+                const caption = this.querySelector('span').textContent;
+                
+                viewerImage.src = img.src;
+                viewerImage.alt = img.alt;
+                viewerCaption.textContent = caption;
+                
+                photoViewer.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+        
+        // 关闭照片查看器
+        closePhotoViewer.addEventListener('click', function() {
+            photoViewer.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        });
+        
+        // 点击照片查看器外部关闭
+        photoViewer.addEventListener('click', function(e) {
+            if (e.target === photoViewer) {
+                photoViewer.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        // 加载更多按钮
+        document.getElementById('loadMoreBtn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                this.innerHTML = '<i class="fa fa-check mr-2"></i> 已加载全部回忆';
+                this.disabled = true;
+                this.classList.add('opacity-70', 'cursor-not-allowed');
+            }, 1500);
+        });
+        
+        // 个性标签点击效果
+        const tagItems = document.querySelectorAll('.tag-item');
+        tagItems.forEach(tag => {
+            tag.addEventListener('click', function() {
+                // 为点击的标签添加选中效果
+                tagItems.forEach(t => t.classList.remove('ring-2', 'ring-offset-2'));
+                this.classList.add('ring-2', 'ring-offset-2');
+            });
+        });
+    </script>
+</body>
+</html>
+    
